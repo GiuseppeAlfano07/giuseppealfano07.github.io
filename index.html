@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LavagnaBasket — Apri lo schema</title>
+  <meta property="og:title" content="LavagnaBasket — Apri lo schema">
+  <meta property="og:description" content="Tocca per aprire subito lo schema sul campo in LavagnaBasket.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg: #0d2b6b;
+      --ink: #0a1a3a;
+      --card: #faf4e6;
+      --spot: #ff4d2e;
+      --hi: #ffc832;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+    }
+    .header {
+      background: var(--ink);
+      color: #faf4e6;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--spot);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--hi);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #24304d;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--spot);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: var(--hi);
+      color: var(--ink);
+    }
+    .status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #364566;
+      background: rgba(10, 26, 58, 0.06);
+      border-radius: 9px;
+      padding: 10px 12px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <div id="modeBadge" class="badge">LavagnaBasket</div>
+      <h1 id="headline">Apertura schema in corso…</h1>
+    </header>
+    <div class="body">
+      <p id="subtitle">Se l'app non si è aperta in automatico, tocca il pulsante arancione qui sotto.</p>
+      <a id="openBtn" class="btn btn-primary" href="#">APRI IN LAVAGNABASKET ▶</a>
+      <button id="copyBtn" class="btn btn-secondary" type="button">COPIA LINK RAPIDO (IMPORTA IN APP)</button>
+      <div id="statusBox" class="status">
+        Suggerimento: se hai aperto il link nel browser interno di WhatsApp, tocca <strong>Apri</strong> sul popup iOS oppure <strong>APRI</strong> qui sopra.
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var hashToken = (window.location.hash || '').replace(/^#/, '').trim();
+      var params = new URLSearchParams(window.location.search || '');
+      var queryToken = (params.get('p') || '').trim();
+      var token = hashToken || queryToken;
+      var modeBadge = document.getElementById('modeBadge');
+      var headline = document.getElementById('headline');
+      var openBtn = document.getElementById('openBtn');
+      var copyBtn = document.getElementById('copyBtn');
+      var statusBox = document.getElementById('statusBox');
+      var subtitle = document.getElementById('subtitle');
+
+      if (!token) {
+        modeBadge.textContent = 'LavagnaBasket';
+        headline.textContent = 'Nessuno schema nel link';
+        subtitle.textContent = 'Chiedi al tuo allenatore di reinviarti il link direttamente da LavagnaBasket.';
+        openBtn.style.display = 'none';
+        copyBtn.style.display = 'none';
+        return;
+      }
+
+      var modeChar = token.length >= 2 ? token.charAt(1) : '';
+      var isCoach = modeChar === 'a';
+      modeBadge.textContent = isCoach
+        ? 'LavagnaBasket · Modalità Allenatore'
+        : 'LavagnaBasket · Modalità Giocatore';
+      headline.textContent = isCoach
+        ? 'Apri lavagna modificabile'
+        : 'Apri in Modalità Giocatore';
+      openBtn.textContent = isCoach
+        ? 'APRI IN MODALITÀ ALLENATORE ▶'
+        : 'APRI IN MODALITÀ GIOCATORE ▶';
+
+      var schemeUrl = 'lavagnabasket2://p/' + token;
+      var ua = navigator.userAgent || '';
+      var isAndroid = /Android/i.test(ua);
+      var launchUrl = isAndroid
+        ? 'intent://p/' + token + '#Intent;scheme=lavagnabasket2;package=it.giuseppe.lavagnabasket.v2;end'
+        : schemeUrl;
+
+      openBtn.setAttribute('href', launchUrl);
+      openBtn.addEventListener('click', function (ev) {
+        if (!isAndroid) {
+          ev.preventDefault();
+          window.location.href = schemeUrl;
+        }
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(schemeUrl).then(function () {
+            statusBox.textContent = 'Copiato! Apri LavagnaBasket → tocca ↓ IMP → Incolla link rapido.';
+          }).catch(function () {
+            statusBox.textContent = 'Tocca APRI qui sopra oppure reinvia il link dall\'app.';
+          });
+        } else {
+          statusBox.textContent = 'Copia e incolla in Importa: ' + schemeUrl;
+        }
+      });
+
+      // Immediate zero-delay launch into the native app
+      try {
+        window.location.replace(launchUrl);
+      } catch (e) {
+        try { window.location.href = launchUrl; } catch (_) {}
+      }
+    })();
+  </script>
+</body>
+</html>
